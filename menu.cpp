@@ -1,5 +1,6 @@
 #include "menu.h"
 #include "order_exception.h"
+#include "text_processor.h"
 #include <iostream>
 #include <new>
 
@@ -178,7 +179,7 @@ bool Menu::startup_dialog() {
         std::cout << "=== ORDER LIST ===\nSelect initialization option:\n\n"
                   << "1 - Create empty list\n"
                   << "2 - Load data from file\n"
-                  << "0 - Exit\n\n";
+                  << "0 - Back to main menu\n\n";
         int selection = ask_int_in_range("Select: ", 0, 2); // Выбранный способ инициализации
         if (selection == 0) return false;
         if (selection == 1) return true;
@@ -187,6 +188,14 @@ bool Menu::startup_dialog() {
             std::cout << "Returning to initialization menu\n" << std::endl;
         }
     }
+}
+
+int Menu::ask_mode_choice() {
+    std::cout << "\n=== MAIN MENU ===\n\n"
+              << "1. Order list\n"
+              << "2. Text processing\n"
+              << "0. Exit\n\n";
+    return ask_int_in_range("Select: ", 0, 2);
 }
 
 int Menu::ask_order_choice() {
@@ -199,12 +208,24 @@ int Menu::ask_order_choice() {
               << "6. Sort by payer account\n"
               << "7. Save to file\n"
               << "8. Load from file\n"
-              << "0. Exit\n\n";
+              << "0. Back to main menu\n\n";
     return ask_int_in_range("Select: ", 0, 8);
 }
 
+int Menu::ask_text_choice() {
+    std::cout << "\n=== TEXT PROCESSING MENU ===\n\n"
+              << "1. Process text file\n"
+              << "0. Back to main menu\n\n";
+    return ask_int_in_range("Select: ", 0, 1);
+}
+
 void Menu::run() {
-    run_order_mode();
+    while (true) {
+        int mode = ask_mode_choice(); // Выбранный режим работы
+        if (mode == 0) return;
+        if (mode == 1) run_order_mode();
+        else if (mode == 2) run_text_mode();
+    }
 }
 
 void Menu::run_order_mode() {
@@ -232,6 +253,14 @@ void Menu::run_order_mode() {
         catch (OrderException &e) {
             std::cout << "Error: " << e.what() << std::endl;
         }
+    }
+}
+
+void Menu::run_text_mode() {
+    while (true) {
+        int choice = ask_text_choice(); // Выбранный пункт меню обработки текста
+        if (choice == 0) return;
+        handle_process_text();
     }
 }
 
@@ -266,7 +295,7 @@ void Menu::handle_add_order() {
 }
 
 void Menu::handle_edit_order() {
-    int index = ask_record_index("Edit order");
+    int index = ask_record_index("Edit order"); // Индекс редактируемой записи
     if (index < 0) return;
 
     Order *copy = NULL; // Копия записи: изменения применяются только после подтверждения
@@ -386,4 +415,20 @@ bool Menu::handle_load_orders() {
         std::cout << "Error: not enough memory" << std::endl;
     }
     return false;
+}
+
+void Menu::handle_process_text() {
+    try {
+        std::string filepath; // Путь к обрабатываемому текстовому файлу
+        if (!ask_filepath(filepath, "Process text file")) return;
+        std::string result = TextProcessor::process_text(filepath); // Готовый ответ программы
+        std::cout << result;
+        std::cout.flush();
+    }
+    catch (OrderException &e) {
+        std::cout << "Error: " << e.what() << std::endl;
+    }
+    catch (std::bad_alloc&) {
+        std::cout << "Error: not enough memory" << std::endl;
+    }
 }

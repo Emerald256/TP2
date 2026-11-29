@@ -159,7 +159,7 @@ void OrderList::remove_at(int index) {
         throw OrderException("Not enough memory to remove an order");
     }
 
-    int j = 0;
+    int j = 0; // Позиция заполнения нового массива
     for (int i = 0; i < count; i++) {
         if (i != index) {
             new_items[j] = items[i];
@@ -206,8 +206,8 @@ int OrderList::get_count() const { return count; }
 void OrderList::sort_by_payer_account() {
     // Сортировка вставками
     for (int i = 1; i < count; i++) {
-        Order *key = items[i];
-        int j = i - 1;
+        Order *key = items[i]; // Элемент, который сейчас вставляем
+        int j = i - 1;         // Конец уже отсортированной части
         while (j >= 0 && *key < *items[j]) {
             items[j + 1] = items[j];
             j--;
@@ -262,11 +262,11 @@ void OrderList::load_all_from_string(std::string text) {
             throw OrderException("Invalid file format: no starting tag ORDER_LIST");
         }
 
-        int n = parse_count(next_line(stream)); 
+        int n = parse_count(next_line(stream)); // Заявленное количество записей
         OrderList tmp;
         for (int i = 0; i < n; i++) {
             std::string line = next_line(stream);
-            Order *obj = new Order();           
+            Order *obj = new Order();
             try {
                 obj->load_from_file_line(line);
                 tmp.add(obj);

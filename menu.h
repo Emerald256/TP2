@@ -3,6 +3,7 @@
 #include "order_list.h"
 
 // Пользовательское меню программы
+// Сначала выбирается режим: работа со списком заказов или обработка текста
 class Menu {
 private:
     OrderList &list;
@@ -17,10 +18,13 @@ private:
     int ask_record_index(std::string action);                    // Выбор записи по номеру (-1 - отмена)
     bool ask_filepath(std::string &filepath, std::string action);// Запрос пути к файлу
 
+    int ask_mode_choice();                                       // Выбор режима работы
     bool startup_dialog();                                       // Создание пустого списка или загрузка
     int ask_order_choice();                                      // Выбор действия в меню заказов
+    int ask_text_choice();                                       // Выбор действия в меню текста
 
     void run_order_mode();                                       // Работа со списком заказов
+    void run_text_mode();                                        // Работа с текстом
 
     void handle_add_order();                                     // Добавление на любую позицию
     void handle_edit_order();                                    // Редактирование любой записи
@@ -29,6 +33,7 @@ private:
     void handle_sort_orders();                                   // Сортировка по счёту плательщика
     void handle_save_orders();                                   // Сохранение в файл
     bool handle_load_orders();                                   // Загрузка из файла
+    void handle_process_text();                                  // Обработка текста (задание 2)
 public:
     Menu(OrderList &l);
     ~Menu();
